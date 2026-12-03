@@ -1,20 +1,178 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
+// Die Typen von react-native-webview passen noch nicht ganz zu React 19, deshalb hier lose typisiert.
+const WebView = RNWebView as unknown as React.ComponentType<any>;
+type WebView = RNWebView;
+import * as SplashScreen from 'expo-splash-screen';
+import * as FS from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
+import * as Print from 'expo-print';
+import * as LocalAuthentication from 'expo-local-authentication';
+import * as SecureStore from 'expo-secure-store';
+import * as WebBrowser from 'expo-web-browser';
+import * as Haptics from 'expo-haptics';
+import * as Network from 'expo-network';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+const START = 'https://domvar.de/?app=ios';
+const HOSTS = ['domvar.de', 'www.domvar.de', 'xdztrqhzbuvdvmqvfzha.supabase.co'];
+const LOCK_KEY = 'domvar_faceid';
+const GRUEN = '#a63a1f';
+
+// Wird vor dem Laden der Seite eingespielt: DOMVAR weiß dann, dass es in der App läuft.
+const BRIDGE = `
+window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.0'};
+window.domvarNative=function(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg))};
+true;`;
+
+type Msg =
+  | { t: 'save' | 'share'; name: string; mime: string; b64: string }
+  | { t: 'print'; html: string }
+  | { t: 'open'; url: string }
+  | { t: 'lock'; on: boolean }
+  | { t: 'haptic' }
+  | { t: 'ready' };
 
 export default function App() {
+  const web = useRef<WebView>(null);
+  const [locked, setLocked] = useState(false);
+  const [lockOn, setLockOn] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const bg = useRef(0);
+
+  const unlock = useCallback(async () => {
+    const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'DOMVAR entsperren', cancelLabel: 'Abbrechen', fallbackLabel: 'Code eingeben' });
+    if (r.success) setLocked(false);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const on = (await SecureStore.getItemAsync(LOCK_KEY)) === '1';
+      setLockOn(on);
+      if (on) { setLocked(true); unlock(); }
+      const n = await Network.getNetworkStateAsync();
+      setOffline(n.isConnected === false);
+    })();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background') bg.current = Date.now();
+      if (s === 'active' && lockOn && bg.current && Date.now() - bg.current > 5 * 60 * 1000) { setLocked(true); unlock(); }
+    });
+    return () => sub.remove();
+  }, [lockOn, unlock]);
+
+  const send = (o: unknown) => web.current?.injectJavaScript(`window.domvarFromNative&&window.domvarFromNative(${JSON.stringify(o)});true;`);
+
+  const onMessage = useCallback(async (e: WebViewMessageEvent) => {
+    let m: Msg;
+    try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
+    try {
+      if (m.t === 'save' || m.t === 'share') {
+        const safe = m.name.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 120) || 'DOMVAR';
+        const path = FS.cacheDirectory + safe;
+        await FS.writeAsStringAsync(path, m.b64, { encoding: FS.EncodingType.Base64 });
+        await Sharing.shareAsync(path, { mimeType: m.mime || 'application/octet-stream', UTI: m.mime === 'application/pdf' ? 'com.adobe.pdf' : undefined, dialogTitle: safe });
+        send({ t: 'done', name: safe });
+      } else if (m.t === 'print') {
+        await Print.printAsync({ html: m.html });
+      } else if (m.t === 'open') {
+        if (/^(mailto|tel|sms):/i.test(m.url)) Linking.openURL(m.url);
+        else await WebBrowser.openBrowserAsync(m.url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
+      } else if (m.t === 'lock') {
+        if (m.on) {
+          const ok = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+          if (!ok) { send({ t: 'lock', on: false, error: 'Face ID ist auf diesem Gerät nicht eingerichtet.' }); return; }
+          const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Face ID für DOMVAR einschalten' });
+          if (!r.success) { send({ t: 'lock', on: false }); return; }
+        }
+        await SecureStore.setItemAsync(LOCK_KEY, m.on ? '1' : '0');
+        setLockOn(m.on);
+        send({ t: 'lock', on: m.on });
+      } else if (m.t === 'haptic') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else if (m.t === 'ready') {
+        send({ t: 'lock', on: lockOn });
+      }
+    } catch (err) {
+      send({ t: 'error', message: String((err as Error)?.message ?? err) });
+    }
+  }, [lockOn]);
+
+  const shouldLoad = useCallback((req: { url: string; navigationType?: string; isTopFrame?: boolean }) => {
+    const u = req.url;
+    if (u.startsWith('about:') || u.startsWith('data:') || u.startsWith('blob:')) return true;
+    if (/^(mailto|tel|sms):/i.test(u)) { Linking.openURL(u); return false; }
+    try {
+      const h = new URL(u).hostname;
+      if (HOSTS.includes(h)) return true;
+    } catch { return false; }
+    if (req.isTopFrame === false) return true;
+    WebBrowser.openBrowserAsync(u, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
+    return false;
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider><SafeAreaView style={s.root} edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" />
+      {!offline && (
+        <WebView
+          ref={web}
+          source={{ uri: START }}
+          style={s.web}
+          originWhitelist={['https://*', 'about:*', 'data:*', 'blob:*', 'mailto:*', 'tel:*']}
+          injectedJavaScriptBeforeContentLoaded={BRIDGE}
+          onMessage={onMessage}
+          onShouldStartLoadWithRequest={shouldLoad}
+          onOpenWindow={(e: any) => shouldLoad({ url: e.nativeEvent.targetUrl })}
+          javaScriptCanOpenWindowsAutomatically
+          setSupportMultipleWindows={false}
+          sharedCookiesEnabled
+          domStorageEnabled
+          allowsBackForwardNavigationGestures={false}
+          allowsInlineMediaPlayback
+          mediaCapturePermissionGrantType="grant"
+          pullToRefreshEnabled
+          decelerationRate="normal"
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
+          keyboardDisplayRequiresUserAction={false}
+          applicationNameForUserAgent="DOMVAR-iOS/1.0"
+          onLoadEnd={() => { setLoading(false); SplashScreen.hideAsync().catch(() => {}); }}
+          onError={() => setOffline(true)}
+          onContentProcessDidTerminate={() => web.current?.reload()}
+        />
+      )}
+      {loading && !offline && <View style={s.cover}><ActivityIndicator size="large" color={GRUEN} /></View>}
+      {offline && (
+        <View style={s.cover}>
+          <Text style={s.h}>Keine Verbindung</Text>
+          <Text style={s.p}>DOMVAR braucht Internet, damit deine Daten sicher und aktuell bleiben.</Text>
+          <Pressable style={s.btn} onPress={async () => { const n = await Network.getNetworkStateAsync(); if (n.isConnected) { SplashScreen.hideAsync().catch(() => {}); setLoading(true); setOffline(false); } }}>
+            <Text style={s.btnT}>Erneut versuchen</Text>
+          </Pressable>
+        </View>
+      )}
+      {locked && (
+        <View style={[s.cover, { backgroundColor: '#f5f2ec' }]}>
+          <Text style={s.logo}>DOMVAR</Text>
+          <Pressable style={s.btn} onPress={unlock}><Text style={s.btnT}>Mit Face ID entsperren</Text></Pressable>
+        </View>
+      )}
+    </SafeAreaView></SafeAreaProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#f5f2ec' },
+  web: { flex: 1, backgroundColor: '#f5f2ec' },
+  cover: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#f5f2ec' },
+  h: { fontSize: 22, fontWeight: '700', color: '#1a1a1a', marginBottom: 8 },
+  p: { fontSize: 16, color: '#555', textAlign: 'center', marginBottom: 20 },
+  logo: { fontSize: 30, fontWeight: '800', letterSpacing: 4, color: GRUEN, marginBottom: 28 },
+  btn: { backgroundColor: GRUEN, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 12 },
+  btnT: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });
