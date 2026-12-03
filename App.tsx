@@ -15,6 +15,8 @@ import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import * as Haptics from 'expo-haptics';
 import * as Network from 'expo-network';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -25,7 +27,7 @@ const GRUEN = '#a63a1f';
 
 // Wird vor dem Laden der Seite eingespielt: DOMVAR weiß dann, dass es in der App läuft.
 const BRIDGE = `
-window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.0'};
+window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.1',apple:${Platform.OS === 'ios'}};
 window.domvarNative=function(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg))};
 true;`;
 
@@ -35,6 +37,7 @@ type Msg =
   | { t: 'open'; url: string }
   | { t: 'lock'; on: boolean }
   | { t: 'haptic' }
+  | { t: 'apple' }
   | { t: 'ready' };
 
 export default function App() {
@@ -92,6 +95,21 @@ export default function App() {
         await SecureStore.setItemAsync(LOCK_KEY, m.on ? '1' : '0');
         setLockOn(m.on);
         send({ t: 'lock', on: m.on });
+      } else if (m.t === 'apple') {
+        if (!(await AppleAuthentication.isAvailableAsync())) { send({ t: 'apple', error: 'Mit Apple anmelden ist auf diesem Gerät nicht verfügbar.' }); return; }
+        const raw = Crypto.randomUUID() + Crypto.randomUUID();
+        const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
+        try {
+          const c = await AppleAuthentication.signInAsync({
+            requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+            nonce: hashed,
+          });
+          if (!c.identityToken) { send({ t: 'apple', error: 'Apple hat keine Anmeldung zurückgegeben.' }); return; }
+          send({ t: 'apple', token: c.identityToken, nonce: raw, given: c.fullName?.givenName ?? '', family: c.fullName?.familyName ?? '', email: c.email ?? '' });
+        } catch (err: any) {
+          if (err?.code === 'ERR_REQUEST_CANCELED') send({ t: 'apple', cancel: true });
+          else send({ t: 'apple', error: String(err?.message ?? err) });
+        }
       } else if (m.t === 'haptic') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else if (m.t === 'ready') {
@@ -140,7 +158,7 @@ export default function App() {
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
           keyboardDisplayRequiresUserAction={false}
-          applicationNameForUserAgent="DOMVAR-iOS/1.0"
+          applicationNameForUserAgent="DOMVAR-iOS/1.0.1"
           onLoadEnd={() => { setLoading(false); SplashScreen.hideAsync().catch(() => {}); }}
           onError={() => setOffline(true)}
           onContentProcessDidTerminate={() => web.current?.reload()}

@@ -3,7 +3,7 @@
     "name": "DOMVAR",
     "slug": "domvar",
     "owner": "reisige-gmbh",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "requireFullScreen": false,
       "bundleIdentifier": "com.reisige.domvar",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
         "NSCameraUsageDescription": "DOMVAR nutzt die Kamera für Zählerstände, Belege, Fotos im Übergabeprotokoll und an Vorgängen.",
         "NSPhotoLibraryUsageDescription": "DOMVAR braucht Zugriff auf deine Fotos, damit du Belege und Bilder hochladen kannst.",
@@ -22,7 +22,8 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "de",
         "CFBundleAllowMixedLocalizations": true
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.reisige.domvar",
@@ -41,6 +42,7 @@
     "plugins": [
       "expo-sharing",
       "expo-web-browser",
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {
