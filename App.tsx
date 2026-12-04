@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
@@ -169,6 +169,13 @@ export default function App() {
     return false;
   }, []);
 
+  // Android: Zurück-Taste schließt erst offene Fenster bzw. geht eine Seite zurück, statt die App zu beenden
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { web.current?.goBack(); return true; });
+    return () => sub.remove();
+  }, []);
+
   return (
     <SafeAreaProvider><SafeAreaView style={s.root} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
@@ -186,7 +193,7 @@ export default function App() {
           setSupportMultipleWindows={false}
           sharedCookiesEnabled
           domStorageEnabled
-          allowsBackForwardNavigationGestures={false}
+          allowsBackForwardNavigationGestures
           allowsInlineMediaPlayback
           mediaCapturePermissionGrantType="grant"
           pullToRefreshEnabled
