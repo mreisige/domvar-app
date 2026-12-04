@@ -17,8 +17,12 @@ import * as Haptics from 'expo-haptics';
 import * as Network from 'expo-network';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
+import Constants from 'expo-constants';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
 
 const START = 'https://domvar.de/?app=ios';
 const HOSTS = ['domvar.de', 'www.domvar.de', 'xdztrqhzbuvdvmqvfzha.supabase.co'];
@@ -27,7 +31,7 @@ const GRUEN = '#a63a1f';
 
 // Wird vor dem Laden der Seite eingespielt: DOMVAR weiß dann, dass es in der App läuft.
 const BRIDGE = `
-window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.1',apple:${Platform.OS === 'ios'}};
+window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.1',apple:${Platform.OS === 'ios'},push:true};
 window.domvarNative=function(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg))};
 true;`;
 
@@ -38,6 +42,8 @@ type Msg =
   | { t: 'lock'; on: boolean }
   | { t: 'haptic' }
   | { t: 'apple' }
+  | { t: 'push' }
+  | { t: 'termine'; items: { id: string; titel: string; text: string; at: string; go?: string }[] }
   | { t: 'ready' };
 
 export default function App() {
@@ -67,6 +73,16 @@ export default function App() {
     });
     return () => sub.remove();
   }, [lockOn, unlock]);
+
+  useEffect(() => {
+    const go = (r: Notifications.NotificationResponse | null) => {
+      const g = (r?.notification.request.content.data as any)?.go;
+      if (g && /^#?[a-z0-9_-]+$/i.test(g)) web.current?.injectJavaScript(`location.hash=${JSON.stringify(g.startsWith('#') ? g : '#' + g)};true;`);
+    };
+    Notifications.getLastNotificationResponseAsync().then((r) => setTimeout(() => go(r), 2500)).catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener(go);
+    return () => sub.remove();
+  }, []);
 
   const send = (o: unknown) => web.current?.injectJavaScript(`window.domvarFromNative&&window.domvarFromNative(${JSON.stringify(o)});true;`);
 
@@ -110,6 +126,26 @@ export default function App() {
           if (err?.code === 'ERR_REQUEST_CANCELED') send({ t: 'apple', cancel: true });
           else send({ t: 'apple', error: String(err?.message ?? err) });
         }
+      } else if (m.t === 'push') {
+        if (!Device.isDevice) { send({ t: 'push', error: 'Nur auf einem echten Gerät.' }); return; }
+        let st = (await Notifications.getPermissionsAsync()).status;
+        if (st !== 'granted') st = (await Notifications.requestPermissionsAsync()).status;
+        if (st !== 'granted') { send({ t: 'push', error: 'denied' }); return; }
+        const projectId = (Constants.expoConfig as any)?.extra?.eas?.projectId ?? (Constants as any).easConfig?.projectId;
+        const tok = await Notifications.getExpoPushTokenAsync({ projectId });
+        send({ t: 'push', token: tok.data, platform: Platform.OS });
+      } else if (m.t === 'termine') {
+        const all = await Notifications.getAllScheduledNotificationsAsync();
+        for (const n of all) if ((n.content.data as any)?.kind === 'termin') await Notifications.cancelScheduledNotificationAsync(n.identifier);
+        const now = Date.now();
+        let k = 0;
+        for (const it of (m.items || []).slice(0, 50)) {
+          const d = new Date(it.at);
+          if (!(d.getTime() > now + 60000)) continue;
+          await Notifications.scheduleNotificationAsync({ content: { title: it.titel, body: it.text, data: { kind: 'termin', go: it.go || '' } }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: d } });
+          k++;
+        }
+        send({ t: 'termine', n: k });
       } else if (m.t === 'haptic') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else if (m.t === 'ready') {
