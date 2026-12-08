@@ -135,6 +135,7 @@ export default function App() {
         const tok = await Notifications.getExpoPushTokenAsync({ projectId });
         send({ t: 'push', token: tok.data, platform: Platform.OS });
       } else if (m.t === 'termine') {
+        if ((await Notifications.getPermissionsAsync()).status !== 'granted') { send({ t: 'termine', n: 0, off: true }); return; }
         const all = await Notifications.getAllScheduledNotificationsAsync();
         for (const n of all) if ((n.content.data as any)?.kind === 'termin') await Notifications.cancelScheduledNotificationAsync(n.identifier);
         const now = Date.now();
