@@ -132,8 +132,13 @@ export default function App() {
         if (st !== 'granted') st = (await Notifications.requestPermissionsAsync()).status;
         if (st !== 'granted') { send({ t: 'push', error: 'denied' }); return; }
         const projectId = (Constants.expoConfig as any)?.extra?.eas?.projectId ?? (Constants as any).easConfig?.projectId;
-        const tok = await Notifications.getExpoPushTokenAsync({ projectId });
-        send({ t: 'push', token: tok.data, platform: Platform.OS });
+        try {
+          const tok = await Notifications.getExpoPushTokenAsync({ projectId });
+          send({ t: 'push', token: tok.data, platform: Platform.OS });
+        } catch (e) {
+          // Android ohne Firebase-Anbindung: keine Push-Mitteilungen, aber auch keine Fehlermeldung
+          send({ t: 'push', error: 'unavailable' });
+        }
       } else if (m.t === 'termine') {
         if ((await Notifications.getPermissionsAsync()).status !== 'granted') { send({ t: 'termine', n: 0, off: true }); return; }
         const all = await Notifications.getAllScheduledNotificationsAsync();
