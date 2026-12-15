@@ -3,7 +3,7 @@
     "name": "DOMVAR",
     "slug": "domvar",
     "owner": "reisige-gmbh",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -72,6 +72,23 @@
         {
           "color": "#A63A1F"
         }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsImageWithMaxCount": 5,
+            "NSExtensionActivationSupportsFileWithMaxCount": 5
+          },
+          "androidIntentFilters": [
+            "image/*",
+            "application/pdf"
+          ],
+          "androidMultiIntentFilters": [
+            "image/*",
+            "application/pdf"
+          ]
+        }
       ]
     ],
     "extra": {
@@ -81,6 +98,7 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "scheme": "domvar"
   }
 }

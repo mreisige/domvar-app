@@ -17,6 +17,7 @@ import * as Haptics from 'expo-haptics';
 import * as Network from 'expo-network';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
+import { useShareIntent } from 'expo-share-intent';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
@@ -31,7 +32,7 @@ const GRUEN = '#a63a1f';
 
 // Wird vor dem Laden der Seite eingespielt: DOMVAR weiß dann, dass es in der App läuft.
 const BRIDGE = `
-window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.1',apple:${Platform.OS === 'ios'},push:true};
+window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.2',apple:${Platform.OS === 'ios'},push:true};
 window.domvarNative=function(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg))};
 true;`;
 
@@ -85,6 +86,26 @@ export default function App() {
   }, []);
 
   const send = (o: unknown) => web.current?.injectJavaScript(`window.domvarFromNative&&window.domvarFromNative(${JSON.stringify(o)});true;`);
+  const [webReady, setWebReady] = useState(false);
+  const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntent();
+
+  // Teilen-Menü: Fotos und PDFs aus anderen Apps an DOMVAR weitergeben
+  useEffect(() => {
+    if (!hasShareIntent || !webReady) return;
+    const files = (shareIntent?.files || []).slice(0, 5);
+    (async () => {
+      const out: { name: string; mime: string; b64: string }[] = [];
+      for (const f of files) {
+        if ((f.size || 0) > 15 * 1024 * 1024) continue;
+        try {
+          const b64 = await FS.readAsStringAsync(f.path, { encoding: FS.EncodingType.Base64 });
+          out.push({ name: f.fileName || 'datei', mime: f.mimeType || 'application/octet-stream', b64 });
+        } catch { /* Datei nicht lesbar */ }
+      }
+      if (out.length) send({ t: 'teilen', files: out });
+      resetShareIntent();
+    })();
+  }, [hasShareIntent, webReady]);
 
   const onMessage = useCallback(async (e: WebViewMessageEvent) => {
     let m: Msg;
@@ -155,6 +176,7 @@ export default function App() {
       } else if (m.t === 'haptic') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else if (m.t === 'ready') {
+        setWebReady(true);
         send({ t: 'lock', on: lockOn });
       }
     } catch (err) {
