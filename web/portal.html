@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mieterportal</title>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:Instrument Sans;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Instrument Sans;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121316);--bg2:light-dark(#f5f2ec,#1b1d22);--sand:light-dark(#e9e1d3,#2a2620);--ink:light-dark(#17191e,#f1ede6);--mut:light-dark(#5e6169,#a4a3a0);--line:light-dark(#e4ded4,#2e3138);--acc:light-dark(#a63a1f,#e0694a);--ok:light-dark(#1e6b45,#6fcf9a);--neg:light-dark(#b42318,#ff8a7a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg2);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:20px 16px 60px}h1,h2{font-family:Archivo,sans-serif;letter-spacing:-.01em}h1{font-size:clamp(26px,6vw,36px);margin:6px 0 2px}h2{font-size:19px;margin:0 0 10px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.mut{color:var(--mut)}.small{font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:var(--sand);border-radius:12px;padding:12px 14px}.kpi b{display:block;font-family:Archivo,sans-serif;font-size:24px}.kpi span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}.r{text-align:right;white-space:nowrap}.neg{color:var(--neg);font-weight:600}.pos{color:var(--ok)}
+.brand{display:flex;align-items:center;gap:8px;font:800 14px Archivo,sans-serif;letter-spacing:.12em}.brand i{width:14px;height:14px;background:var(--acc);border-radius:3px;display:inline-block}
+label{display:block;font-size:13.5px;color:var(--mut);margin:10px 0 4px}input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{min-height:110px}
+button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}.chk input{width:18px;height:18px}.tag{font-size:12.5px;padding:2px 8px;border-radius:99px;background:var(--bg2);color:var(--mut)}
+a{color:var(--acc)}.err{padding:30px 0;text-align:center}.ok{background:light-dark(#e8f4ee,#16201b);border-radius:10px;padding:12px;margin-top:12px}
+.zl{list-style:none;margin:0;padding:0}.zl li{border-top:1px solid var(--line);padding:12px 0}.zl li:first-child{border-top:0}.zh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.zh b{font-size:16px}
+.zf{display:none;margin-top:10px;background:var(--bg2);border-radius:12px;padding:12px}.zf.on{display:block}.zf img{max-width:100%;max-height:220px;border-radius:8px;margin-top:8px;display:block}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer;margin-top:0}
+.ghostb{background:var(--bg);color:var(--ink);border-color:var(--line)}
+@media(max-width:480px){.w{padding:16px 12px 50px}.card{padding:14px}td{padding:7px 3px;font-size:14px}.hs{display:none}}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="w"><div class="brand"><i></i>MIETERPORTAL</div><main id="m"><p class="mut" style="margin-top:30px">Wird geladen …</p></main>
+<p class="small mut" style="margin-top:30px">Dieser Link ist persönlich. Bitte nicht weitergeben. Bereitgestellt mit DOMVAR · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></p></div>
+<script>
+(function(){
+const FN='https://xdztrqhzbuvdvmqvfzha.supabase.co/functions/v1/domvar-portal';
+const tok=(location.hash.match(/t=([A-Za-z0-9_-]+)/)||[])[1]||'';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const sEur=s=>(s<-0.004?'−':'')+eur(Math.abs(s));
+const fd=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}.${+m[2]}.${m[1]}`:''};
+const fds=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}.${+m[2]}.${m[1].slice(2)}`:''};
+const n2=n=>(Number(n)||0).toLocaleString('de-DE',{maximumFractionDigits:3});
+const call=b=>fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:tok,...b})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Fehler');return j});
+function show(d){const s=d.konto?.stand||0,tx=Math.abs(s)<0.005?'ausgeglichen':s<0?'offen':'Guthaben';
+ $('#m').innerHTML=`<h1>Willkommen, ${esc(d.name||'')}</h1><p class="mut" style="margin:0">${esc(d.objekt)}, ${esc(d.einheit)}${d.adresse?' · '+esc(d.adresse):''}</p>
+ <div class="card"><div class="kpis"><div class="kpi"><span>Mietkonto</span><b class="${s<-0.004?'neg':''}">${sEur(s)}</b><span>${tx}, Stand ${fd(d.stand)}</span></div><div class="kpi"><span>Miete pro Monat</span><b>${eur(d.miete?.warm)}</b><span>kalt ${eur(d.miete?.kalt)}, Vorauszahlung ${eur((d.miete?.nk||0)+(d.miete?.hk||0))}</span></div></div>
+ ${(d.offen||[]).length?`<h2 style="margin-top:18px">Offene Beträge</h2><table>${d.offen.map(r=>`<tr><td>${fds(r.d)}</td><td>${esc(r.txt)}</td><td class="r neg">${eur(r.open)}</td></tr>`).join('')}</table>${(()=>{const z=d.zahlung||(d.vermieter?.iban?{an:d.vermieter.name,iban:d.vermieter.iban,bank:d.vermieter.bank}:null);return z?`<p class="small">Bitte überweisen an ${esc(z.an)}, IBAN ${esc(z.iban)}${z.bank?' ('+esc(z.bank)+')':''}.</p>`:''})()}`:''}</div>
+ <div class="card"><h2>Mietkonto</h2><p class="small mut" style="margin-top:-4px">Jede Forderung und jede Zahlung seit ${fd(d.konto?.von)}. Minus heißt offen, Plus heißt Guthaben.</p>
+ <table><tr><td class="mut">${fds(d.konto?.von)}</td><td class="mut">Vortrag</td><td></td><td class="r hs">${sEur(d.konto?.vortrag||0)}</td></tr>${(d.konto?.rows||[]).slice().reverse().slice(0,30).reverse().map(r=>`<tr><td>${fds(r.d)}</td><td>${esc(r.txt)}</td><td class="r ${r.ist?'pos':''}">${r.ist?'+'+eur(r.ist):'−'+eur(r.soll)}</td><td class="r hs">${sEur(r.saldo)}</td></tr>`).join('')}</table>
+ ${(d.konto?.rows||[]).length>30?`<details><summary>Alle ${d.konto.rows.length} Buchungen</summary><table>${d.konto.rows.map(r=>`<tr><td>${fds(r.d)}</td><td>${esc(r.txt)}</td><td class="r">${r.ist?'+'+eur(r.ist):'−'+eur(r.soll)}</td><td class="r hs">${sEur(r.saldo)}</td></tr>`).join('')}</table></details>`:''}
+ <p class="small mut">Stimmt etwas nicht? Schreiben Sie uns unten eine Nachricht.</p></div>
+ ${(d.docs||[]).length?`<div class="card"><h2>Dokumente</h2><table>${d.docs.map(x=>`<tr><td>${fd(x.datum)}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a>`:esc(x.name)}<br><span class="small mut">${esc(x.kat||'')}</span></td></tr>`).join('')}</table><p class="small mut">Links sind 15 Minuten gültig. Danach die Seite bitte neu laden.</p></div>`:''}
+ ${(d.zaehler||[]).length?`<div class="card"><h2>Zählerstände</h2><p class="small mut" style="margin-top:-4px">Ihre Zähler. Neuen Stand melden: Foto machen, Stand eintragen, senden. Das spart den Ablesetermin.</p><ul class="zl">${d.zaehler.map(z=>`<li><div class="zh"><b>${esc(z.art)}${z.nummer?' <span class="small mut">Nr. '+esc(z.nummer)+'</span>':''}</b><span class="small mut">${z.letzter?'zuletzt '+n2(z.letzter.stand)+(z.einheit?' '+esc(z.einheit):'')+' am '+fd(z.letzter.datum):'noch kein Stand'}</span></div>${z.lage?`<div class="small mut">${esc(z.lage)}</div>`:''}${(()=>{const m=(d.zmeld||[]).find(x=>x.meterId===z.id);return m?`<div class="small" style="margin-top:4px">Ihre Meldung vom ${fd(m.datum)}${m.stand!=null?': '+n2(m.stand):''}${m.status?' · '+(m.status==='uebernommen'?'✓ übernommen':m.status==='abgelehnt'?'bitte erneut melden':'wird geprüft'):''}</div>`:''})()}<button type="button" class="fbtn" data-zo="${esc(z.id)}" style="margin-top:8px">Stand melden</button>
+ <form class="zf" data-zid="${esc(z.id)}"><label class="fbtn" style="margin:0"><input type="file" accept="image/*" capture="environment" hidden data-zfile>📷 Foto vom Zähler machen</label><img hidden alt="Foto vom Zähler"><label>Zählerstand (wie auf dem Zähler)</label><input inputmode="decimal" data-zst placeholder="${z.letzter?'größer als '+n2(z.letzter.stand):'z. B. 123,456'}" autocomplete="off"><label>Abgelesen am</label><input type="date" data-zdt value="${new Date().toISOString().slice(0,10)}"><button type="submit">Stand senden</button><div class="zr"></div></form></li>`).join('')}</ul></div>`:''}
+ <div class="card"><h2>Schaden oder Anliegen melden</h2><p class="small mut" style="margin-top:-4px">Die Meldung geht direkt an ${d.verwaltung?esc(d.verwaltung.name)+' und '+esc(d.vermieter?.name||'Ihren Vermieter'):esc(d.vermieter?.name||'Ihren Vermieter')}.${(d.verwaltung?.tel||d.vermieter?.tel)?' In Notfällen bitte anrufen: '+(d.verwaltung?.tel?esc(d.verwaltung.name)+' ':'')+'<a href="tel:'+esc((d.verwaltung?.tel||d.vermieter.tel).replace(/\s/g,''))+'">'+esc(d.verwaltung?.tel||d.vermieter.tel)+'</a>.':''}</p>
+ <form id="mf"><label for="mt">Worum geht es?</label><input id="mt" maxlength="140" placeholder="z. B. Heizung im Bad bleibt kalt" required><label for="mx">Beschreibung</label><textarea id="mx" maxlength="4000" placeholder="Seit wann, wo genau, wann sind Sie erreichbar?"></textarea><label for="mp">Telefon für Rückfragen (optional)</label><input id="mp" maxlength="60" inputmode="tel"><label class="fbtn" style="margin:10px 0 0"><input type="file" accept="image/*" multiple hidden id="mfoto">📷 Fotos hinzufügen (bis 3)</label><div id="mfv" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div><label class="chk"><input type="checkbox" id="md"> dringend (z. B. Wasserschaden, Heizungsausfall im Winter)</label><button type="submit">Meldung senden</button><div id="mr"></div></form></div>${(d.meldungen||[]).length?`<div class="card"><h2>Ihre Meldungen</h2><ul class="zl">${d.meldungen.map(m=>`<li><div class="zh"><b>${esc(m.titel)}</b>${m.status?`<span class="small ${m.status==='erledigt'?'pos':''}" style="font-weight:600">${m.status==='erledigt'?'✓ erledigt'+(m.erledigt?' am '+fd(m.erledigt):''):m.status==='arbeit'?'in Bearbeitung':'eingegangen'}</span>`:''}</div><div class="small mut">gesendet am ${fd(m.datum)}${m.fotos?' · '+m.fotos+' Foto'+(m.fotos>1?'s':''):''}</div>${m.antwort?`<div class="small" style="margin-top:6px;background:var(--bg2);border-radius:10px;padding:8px 10px"><b>Antwort${m.antwortAm?' vom '+fd(m.antwortAm):''}:</b> ${esc(m.antwort)}</div>`:''}</li>`).join('')}</ul></div>`:''}
+ ${(d.vorgaenge||[]).length?`<div class="card"><h2>Ihre Meldungen</h2><table>${d.vorgaenge.map(v=>`<tr><td>${fd(v.datum)}</td><td>${esc(v.titel)}</td><td class="r"><span class="tag">${esc(v.status)}</span></td></tr>`).join('')}</table></div>`:''}
+ ${d.verwaltung?`<div class="card"><h2>Ihre Hausverwaltung</h2><p class="small mut" style="margin-top:-4px">Ansprechpartner für Fragen, Schäden und die Nebenkostenabrechnung.</p><p style="margin:0"><b>${esc(d.verwaltung.name)}</b>${d.verwaltung.ansprech?'<br>'+esc(d.verwaltung.ansprech):''}${d.verwaltung.email?`<br><a href="mailto:${esc(d.verwaltung.email)}">${esc(d.verwaltung.email)}</a>`:''}${d.verwaltung.tel?`<br><a href="tel:${esc(d.verwaltung.tel.replace(/\s/g,''))}">${esc(d.verwaltung.tel)}</a>`:''}</p></div>`:''}
+ <div class="card"><h2>${d.verwaltung?'Vermieter':'Kontakt'}</h2><p style="margin:0">${esc(d.vermieter?.name||'')}${d.vermieter?.email?`<br><a href="mailto:${esc(d.vermieter.email)}">${esc(d.vermieter.email)}</a>`:''}${d.vermieter?.tel?`<br><a href="tel:${esc(d.vermieter.tel.replace(/\s/g,''))}">${esc(d.vermieter.tel)}</a>`:''}</p></div>`;
+ let MF=[];const shr=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};i.onerror=rej;i.src=u});
+ $('#mfoto').addEventListener('change',async e=>{for(const f of [...e.target.files]){if(MF.length>=3)break;try{MF.push(await shr(f))}catch(_){}}e.target.value='';$('#mfv').innerHTML=MF.map((x,i)=>`<img src="${x}" alt="Foto ${i+1}" style="width:72px;height:72px;object-fit:cover;border-radius:8px">`).join('')});
+ $('#mf').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button[type=submit]');b.disabled=true;b.textContent='Wird gesendet …';
+  try{await call({action:'melden',titel:$('#mt').value,text:$('#mx').value,tel:$('#mp').value,dringend:$('#md').checked,fotos:MF.slice(0,3)});$('#mr').innerHTML='<div class="ok">Danke, Ihre Meldung ist angekommen. Wir melden uns.</div>';e.target.reset();MF=[];$('#mfv').innerHTML='';setTimeout(()=>typeof load==='function'&&load(),1500)}catch(err){$('#mr').innerHTML='<p class="neg">'+esc(err.message)+'</p>'}
+  b.disabled=false;b.textContent='Meldung senden'});
+ const ZI={};
+ const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.72))};i.onerror=rej;i.src=u});
+ $('#m').addEventListener('click',e=>{const b=e.target.closest('[data-zo]');if(!b)return;const f=$('#m').querySelector(`form[data-zid="${b.dataset.zo}"]`);f.classList.toggle('on');b.textContent=f.classList.contains('on')?'Schließen':'Stand melden'});
+ $('#m').addEventListener('change',async e=>{const t=e.target;if(!t.matches('[data-zfile]')||!t.files[0])return;const f=t.closest('form');try{const d=await shrink(t.files[0]);ZI[f.dataset.zid]=d;const im=f.querySelector('img');im.src=d;im.hidden=false}catch(_){f.querySelector('.zr').innerHTML='<p class="neg">Das Foto konnte nicht gelesen werden.</p>'}});
+ $('#m').addEventListener('submit',async e=>{const f=e.target;if(!f.matches('form.zf'))return;e.preventDefault();const id=f.dataset.zid,st=f.querySelector('[data-zst]').value.trim(),dt=f.querySelector('[data-zdt]').value,r=f.querySelector('.zr'),b=f.querySelector('button[type=submit]');
+  if(!st&&!ZI[id]){r.innerHTML='<p class="neg">Bitte ein Foto machen oder den Stand eintragen.</p>';return}
+  b.disabled=true;b.textContent='Wird gesendet …';try{await call({action:'zaehler',meterId:id,stand:st,datum:dt,foto:ZI[id]||''});r.innerHTML='<div class="ok">Danke, der Zählerstand ist angekommen.</div>';f.reset();delete ZI[id];const im=f.querySelector('img');im.hidden=true;im.removeAttribute('src')}catch(err){r.innerHTML='<p class="neg">'+esc(err.message)+'</p>'}b.disabled=false;b.textContent='Stand senden'})}
+if(!tok){$('#m').innerHTML='<div class="err"><h1>Link unvollständig</h1><p class="mut">Bitte öffnen Sie den Link genau so, wie Sie ihn bekommen haben.</p></div>';return}
+call({}).then(show).catch(e=>{$('#m').innerHTML='<div class="err"><h1>Kein Zugriff</h1><p class="mut">'+esc(e.message)+'</p></div>'});
+})();
+</script>
+</body>
+</html>

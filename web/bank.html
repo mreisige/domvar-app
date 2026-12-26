@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bank verbunden · DOMVAR</title>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:Instrument Sans;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f5f2ec;--ink:#1d1b18;--mut:#6b655c;--acc:#a63a1f;--ok:#2f6b3a}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.b{max-width:440px;text-align:center}h1{font-family:Archivo,sans-serif;font-size:26px;margin:0 0 10px}p{color:var(--mut);margin:0 0 18px}
+a.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;padding:13px 22px;border-radius:12px;font-weight:600}
+.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="b"><h1 id="h">Einen Moment …</h1><p id="p">Die Verbindung zur Bank wird eingerichtet und die Umsätze werden abgeholt.</p><a class="btn" id="a" href="/#bank" hidden>Zurück zu DOMVAR</a></div>
+<script src="config.js"></script>
+<script>
+(async()=>{const q=new URLSearchParams(location.search),h=document.getElementById('h'),p=document.getElementById('p'),a=document.getElementById('a');
+ const fertig=(t,x,ok)=>{h.textContent=t;h.className=ok?'ok':'';p.textContent=x;a.hidden=false;history.replaceState(null,'','/bank.html')};
+ if(q.get('error')){fertig('Nicht verbunden',q.get('error_description')||'Die Bank hat die Freigabe nicht erteilt. Du kannst es in DOMVAR erneut versuchen.');return}
+ const code=q.get('code'),state=q.get('state');if(!code||!state){fertig('Kein Ergebnis','Diese Seite wird nach der Freigabe bei der Bank automatisch geöffnet.');return}
+ try{const C=window.KONTOR_CONFIG;const r=await fetch(C.url+'/functions/v1/domvar-bank',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key},body:JSON.stringify({action:'session',code,state})});const j=await r.json();
+  if(!r.ok||!j.ok)throw new Error(j.error==='expired'?'Der Vorgang ist abgelaufen. Bitte in DOMVAR noch einmal „Bank verbinden“ wählen.':(j.message||'Unbekannter Fehler'));
+  fertig('Bank verbunden',j.auswahl?`Unter deinem Login hängen ${j.konten} Konten. Wähle jetzt in DOMVAR unter Kontoabgleich aus, welche davon abgerufen werden sollen. Erst dann werden Umsätze geholt.`:`Konto ${j.iban?'…'+j.iban.slice(-4)+' ':''}verbunden, ${j.neu} Umsätze abgeholt. Ab jetzt holt DOMVAR jeden Morgen neue Umsätze. Du kannst dieses Fenster schließen.`,true)}
+ catch(e){fertig('Das hat nicht geklappt',String(e.message||e))}})();
+</script>
+</body>
+</html>

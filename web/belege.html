@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f2ec">
+<title>Belege · DOMVAR</title>
+<style>
+@font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--bg2:light-dark(#f5f2ec,#1b1d22);--sand:light-dark(#e9e1d3,#2a2620);--ink:light-dark(#17191e,#f1ede6);--mut:light-dark(#5e6169,#a4a3a0);--line:light-dark(#e4ded4,#2e3138);--acc:light-dark(#a63a1f,#e0694a);--onacc:light-dark(#ffffff,#17191e);--neg:light-dark(#b42318,#ff8a7a);--ok:light-dark(#1e6b45,#6fcf9a);--warn:light-dark(#9a5b00,#f0b45a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg2);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:28px;font-weight:800}h2{font-size:20px;font-weight:700;margin:22px 0 10px}h3{font-size:16px;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 16px}.top h1{flex:1}
+.mut{color:var(--mut)}.small{font-size:14px}.neg{color:var(--neg)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;display:block}
+.kpi b{display:block;font-family:Archivo;font-size:24px;font-weight:800;margin-top:2px}.kpi span{font-size:13.5px;color:var(--mut)}
+.kpi.hot{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.kpi.hot span{color:var(--onacc);opacity:.9}
+button,.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button.link{border:0;background:none;color:var(--acc);padding:0;min-height:0;text-decoration:underline}
+button:disabled{opacity:.6}
+input,select,textarea{font:inherit;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px}
+label{display:block;font-size:13.5px;color:var(--mut);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.list{list-style:none;margin:0;padding:0;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.list li+li{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;width:100%;border:0;background:none;text-align:left;color:inherit;font:inherit;min-height:64px}
+.row .th{width:46px;height:46px;border-radius:10px;background:var(--bg2);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);overflow:hidden}
+.row .th img{width:100%;height:100%;object-fit:cover}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tx small{display:block;color:var(--mut);font-size:13.5px}
+.row .v{font-weight:700;white-space:nowrap;text-align:right}.row .v small{display:block;font-weight:400;font-size:12.5px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--bg2);color:var(--mut);margin-right:4px}
+.tag.hot{background:var(--acc);color:var(--onacc)}.tag.warn{background:light-dark(#fff3d6,#3a2d10);color:var(--warn)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.chips button{min-height:36px;padding:0 12px;border-radius:20px;white-space:nowrap;font-weight:600;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:20}
+#tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);text-decoration:none;padding:6px 0;font-weight:600}
+#tabs a.on{color:var(--acc)}#tabs svg{width:24px;height:24px}
+#fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;height:56px;border-radius:28px;padding:0 20px;box-shadow:0 6px 20px rgb(0 0 0/.18);font-size:16px}
+#sheet{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.42);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .sb{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));position:relative}
+#sheet .x{position:sticky;top:0;float:right;width:40px;height:40px;min-height:40px;padding:0;border-radius:20px;border:0;background:var(--bg2);font-size:24px;z-index:2}
+#sheet .pv{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:var(--bg2);display:block;margin:6px 0 4px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;max-width:92vw;font-size:14.5px;display:none}
+.hint{background:light-dark(#fff3d6,#3a2d10);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14.5px;margin:8px 0}
+.bar{height:8px;border-radius:4px;background:var(--bg2);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.acts button{flex:1 1 140px}
+@media(min-width:800px){#tabs{left:50%;transform:translateX(-50%);max-width:760px;border:1px solid var(--line);border-radius:16px 16px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"><div class="empty">Wird geladen …</div></div></div>
+<nav id="tabs" hidden>
+ <a href="#start" data-t="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</a>
+ <a href="#belege" data-t="belege"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>Belege</a>
+ <a href="#steuer" data-t="steuer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Steuer</a>
+ <a href="#familie" data-t="familie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M15 15c2.8-.3 5 1.2 6 4.5"/></svg>Familie</a>
+</nav>
+<button id="fab" class="pri" hidden>+ Beleg</button>
+<input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+<div id="sheet"><div class="sb" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(n==null||n==='')?'':Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const fd=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'numeric'}):'';
+const tdy=()=>new Date().toISOString().slice(0,10);
+const C=window.KONTOR_CONFIG;const SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+/* Steuer-Töpfe: kurze Namen, Erklärung für die Familie, Zeile in der Steuererklärung */
+const TOPF={
+ gewerbe:{n:'Selbstständigkeit',d:'Betriebsausgaben, gehen vorkontiert an den Steuerberater',z:'Anlage EÜR'},
+ werbung:{n:'Beruf (Werbungskosten)',d:'Arbeitsmittel, Fortbildung, Fachliteratur, wenn der Arbeitgeber nicht zahlt',z:'Anlage N'},
+ kinderbetreuung:{n:'Kinderbetreuung',d:'Kita, Hort, Tagesmutter, Ferienbetreuung. Nur mit Rechnung und Überweisung',z:'Anlage Kind'},
+ schulgeld:{n:'Schulgeld',d:'Privatschule (ohne Verpflegung)',z:'Anlage Kind'},
+ haushaltsnah:{n:'Haushaltshilfe',d:'Putzhilfe, Garten, Winterdienst. Nur Arbeitskosten, nur per Überweisung',z:'Haushaltsnahe Aufwendungen'},
+ handwerker:{n:'Handwerker',d:'Reparatur, Wartung, Renovierung zu Hause. Nur Arbeits- und Fahrtkosten, nur per Überweisung',z:'Haushaltsnahe Aufwendungen'},
+ krankheit:{n:'Gesundheit',d:'Brille, Zahnarzt, Medikamente, Zuzahlungen. Zählt ab einer Eigenbelastung',z:'Außergewöhnliche Belastungen'},
+ versicherung:{n:'Versicherung und Vorsorge',d:'Kranken-, Haftpflicht-, Unfall-, Berufsunfähigkeitsversicherung, Altersvorsorge',z:'Anlage Vorsorgeaufwand'},
+ spende:{n:'Spenden',d:'Spenden und Beiträge an gemeinnützige Vereine',z:'Sonderausgaben'},
+ firma:{n:'Gehört zur Firma',d:'Privat bezahlt, aber betrieblich. Bitte an die Firma weitergeben',z:''},
+ privat:{n:'Privat ablegen',d:'Steuerlich nicht nutzbar, nur zum Wiederfinden',z:''}};
+const KONTEN={kfz_lfd:['Laufende Kfz-Kosten','4530','6530'],kfz_rep:['Kfz-Reparaturen','4540','6540'],kfz_vers:['Kfz-Versicherungen','4520','6520'],kfz_sonst:['Sonstige Kfz-Kosten','4580','6570'],telefon:['Telefon und Handy','4920','6805'],internet:['Internet','4925','6810'],buero:['Bürobedarf','4930','6815'],literatur:['Zeitschriften und Bücher','4940','6820'],fortbildung:['Fortbildung','4945','6821'],bewirtung:['Bewirtung','4650','6640'],geschenk:['Geschenke bis Freigrenze','4630','6610'],geschenk_ueber:['Geschenke über Freigrenze','4635','6620'],reise:['Reisekosten','4670','6670'],werbung:['Werbekosten','4610','6600'],beitraege:['Beiträge','4380','6420'],versicherung:['Versicherungen betrieblich','4360','6400'],beratung:['Rechts- und Beratungskosten','4950','6825'],buchfuehrung:['Buchführungskosten','4955','6830'],gwg:['Geringwertige Wirtschaftsgüter','4855','6260'],software:['Software und Wartung','4806','6495'],arbeitszimmer:['Häusliches Arbeitszimmer','4288','6348'],sonstiges:['Sonstige betriebliche Aufwendungen','4900','6300']};
+const ZAHL={ueberweisung:'Überweisung',lastschrift:'Lastschrift',karte:'Karte',bar:'Bar',paypal:'PayPal'};
+const S={user:null,hh:null,belege:[],filter:'alle',jahr:new Date().getFullYear(),thumbs:{},busy:0};
+
+function toast(t,neg){const d=$('#toast');d.textContent=t;d.style.background=neg?'var(--neg)':'var(--ink)';d.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>d.style.display='none',4200)}
+const person=k=>(S.hh?.personen||[]).find(p=>p.key===k);
+const pName=k=>person(k)?.name||'Ohne Person';
+const offenZahlen=b=>!b.bezahlt_am&&b.zahlart!=='lastschrift'&&b.topf!=='firma'&&(b.faellig||b.status==='offen');
+const barWarn=b=>b.zahlart==='bar'&&['handwerker','haushaltsnah','kinderbetreuung'].includes(b.topf);
+
+/* ---------- Anmeldung ---------- */
+async function start(){
+ const {data:{session}}=await SB.auth.getSession();
+ if(!session)return viewLogin();
+ const {data:aal}=await SB.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(aal&&aal.nextLevel==='aal2'&&aal.currentLevel!=='aal2')return viewMfa();
+ S.user=session.user;
+ const {data:hid,error}=await SB.rpc('fam_start',{p_name:'Familie'});
+ if(error){$('#app').innerHTML=`<div class="card neg">${esc(error.message)}</div>`;return}
+ const {data:hh}=await SB.from('fam_haushalt').select('*').eq('id',hid).single();S.hh=hh;
+ const {data:mi}=await SB.from('fam_mitglied').select('person').eq('haushalt_id',hid).eq('user_id',session.user.id).maybeSingle();S.ich=mi?.person||null;
+ await laden();
+ $('#tabs').hidden=false;$('#fab').hidden=false;
+ if((hh.personen||[]).some(p=>p.name==='Ich')&&!location.hash)location.hash='#familie';
+ route()}
+function viewLogin(mode){const reg=mode==='reg';
+ $('#app').innerHTML=`<div class="top"><h1>Belege</h1></div><div class="card"><h2 style="margin-top:0">${reg?'Zugang anlegen':'Anmelden'}</h2>
+ <p class="mut small">${reg?'Wurdest du von deiner Familie eingeladen? Leg mit der eingeladenen E-Mail-Adresse einen Zugang an.':'Mit deinem DOMVAR-Zugang anmelden.'}</p>
+ <label>E-Mail</label><input id="em" type="email" autocomplete="email"><label>Passwort</label><input id="pw" type="password" autocomplete="${reg?'new-password':'current-password'}">
+ <div class="acts"><button class="pri" id="go">${reg?'Zugang anlegen':'Anmelden'}</button></div>
+ <p class="small" style="margin-top:14px"><button class="link" id="sw">${reg?'Ich habe schon einen Zugang':'Neu hier? Zugang anlegen'}</button></p></div>`;
+ $('#sw').onclick=()=>viewLogin(reg?'':'reg');
+ $('#go').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;if(!email||!password)return toast('Bitte E-Mail und Passwort eingeben.',1);
+  const r=reg?await SB.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/belege.html'}}):await SB.auth.signInWithPassword({email,password});
+  if(r.error)return toast(r.error.message==='Invalid login credentials'?'E-Mail oder Passwort stimmt nicht.':r.error.message,1);
+  if(reg&&!r.data.session)return $('#app').innerHTML='<div class="card"><h2 style="margin-top:0">Fast geschafft</h2><p>Wir haben dir eine E-Mail geschickt. Bitte den Link darin antippen, danach geht es hier weiter.</p></div>';
+  start()}}
+function viewMfa(){$('#app').innerHTML=`<div class="top"><h1>Belege</h1></div><div class="card"><h2 style="margin-top:0">Bestätigungscode</h2><p class="mut small">Den 6-stelligen Code aus deiner Authenticator-App eingeben.</p><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="acts"><button class="pri" id="go">Bestätigen</button></div></div>`;
+ $('#go').onclick=async()=>{const {data:f}=await SB.auth.mfa.listFactors();const t=(f?.totp||[]).find(x=>x.status==='verified');if(!t)return toast('Kein Authenticator gefunden.',1);
+  const r=await SB.auth.mfa.challengeAndVerify({factorId:t.id,code:$('#code').value.trim()});if(r.error)return toast('Der Code stimmt nicht.',1);start()}}
+
+/* ---------- Daten ---------- */
+async function laden(){const {data,error}=await SB.from('fam_beleg').select('*').eq('haushalt_id',S.hh.id).order('created_at',{ascending:false}).limit(2000);if(error)toast(error.message,1);S.belege=data||[];thumbs()}
+async function thumbs(){const need=S.belege.filter(b=>b.datei&&!S.thumbs[b.id]&&(b.datei_typ||'').startsWith('image')).slice(0,60);if(!need.length)return;
+ const {data}=await SB.storage.from('fam-belege').createSignedUrls(need.map(b=>b.datei),3600);(data||[]).forEach((x,i)=>{if(x.signedUrl)S.thumbs[need[i].id]=x.signedUrl});route()}
+async function speichern(b,patch){const {data,error}=await SB.from('fam_beleg').update({...patch,updated_at:new Date().toISOString()}).eq('id',b.id).select('*').single();if(error){toast(error.message,1);return null}Object.assign(b,data);return b}
+
+/* Bild verkleinern, damit Upload und KI schnell sind */
+function verkleinern(f,max=1800,q=.82){return new Promise(res=>{if(!f.type.startsWith('image/')||f.type==='image/gif')return res(f);const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b?new File([b],'beleg.jpg',{type:'image/jpeg'}):f)},'image/jpeg',q)};img.onerror=()=>res(f);img.src=u})}
+async function hochladen(files){const list=[...files];if(!list.length)return;S.busy+=list.length;toast(`${list.length} ${list.length===1?'Beleg wird':'Belege werden'} gelesen …`);
+ const meine=S.ich||null;
+ for(const f0 of list){try{const f=await verkleinern(f0);const ext=f.type==='application/pdf'?'pdf':'jpg';const id=crypto.randomUUID();const path=`${S.hh.id}/${new Date().getFullYear()}/${id}.${ext}`;
+  const up=await SB.storage.from('fam-belege').upload(path,f,{contentType:f.type,upsert:false});if(up.error)throw up.error;
+  const {data:b,error}=await SB.from('fam_beleg').insert({id,haushalt_id:S.hh.id,datei:path,datei_typ:f.type,status:'neu',jahr:new Date().getFullYear(),created_by:S.user.id,aussteller:f0.name.replace(/\.[^.]+$/,'').slice(0,80)}).select('*').single();if(error)throw error;
+  S.belege.unshift(b);if(f.type.startsWith('image'))S.thumbs[b.id]=URL.createObjectURL(f);route();
+  const r=await SB.functions.invoke('fam-ai',{body:{action:'beleg',id}});
+  if(r.error){let j=null;try{j=await r.error.context?.json()}catch(_){}b.status='pruefen';b.ki={hinweis:'Automatisches Lesen hat nicht geklappt'+(j?.message?': '+j.message:'')+'. Bitte die Angaben selbst eintragen.'};await speichern(b,{status:'pruefen',ki:b.ki})}
+  else Object.assign(b,r.data.beleg);
+  if(!b.person&&meine)await speichern(b,{person:meine})}catch(e){toast('Beleg konnte nicht gespeichert werden: '+(e.message||e),1)}S.busy--;route()}
+ const n=S.belege.filter(b=>b.status==='pruefen').length;if(n)toast(`Fertig gelesen. ${n} ${n===1?'Beleg wartet':'Belege warten'} auf dein OK.`)}
+
+/* ---------- Ansichten ---------- */
+function belegRow(b){const th=S.thumbs[b.id];const t=TOPF[b.topf];const tags=[];
+ if(b.status==='neu')tags.push('<span class="tag">wird gelesen …</span>');
+ if(b.status==='pruefen')tags.push('<span class="tag hot">prüfen</span>');
+ if(offenZahlen(b))tags.push(`<span class="tag ${b.faellig&&b.faellig<=tdy()?'hot':'warn'}">${b.faellig?'fällig '+fd(b.faellig):'zu bezahlen'}</span>`);
+ if(barWarn(b))tags.push('<span class="tag warn">bar bezahlt</span>');
+ return `<li><button class="row" data-open="${b.id}"><span class="th">${th?`<img src="${esc(th)}" alt="">`:(b.datei_typ==='application/pdf'?'PDF':'…')}</span><span class="tx"><b>${esc(b.aussteller||'Beleg')}</b><small>${esc([fd(b.datum),pName(b.person),t?.n].filter(Boolean).join(' · '))}</small><span>${tags.join('')}</span></span><span class="v">${eur(b.betrag)}</span></button></li>`}
+function vStart(){const B=S.belege,pr=B.filter(b=>b.status==='pruefen'||b.status==='neu'),off=B.filter(offenZahlen).sort((a,b)=>String(a.faellig||'9').localeCompare(String(b.faellig||'9'))),J=B.filter(b=>b.jahr===S.jahr&&!['privat','firma'].includes(b.topf)&&b.status!=='neu');
+ const sum=J.reduce((s,b)=>s+(+b.betrag||0),0),fehl=B.filter(barWarn);
+ return `<div class="top"><h1>${esc(S.hh.name)}</h1></div>
+ <div class="kpis"><a class="kpi ${pr.length?'hot':''}" href="#belege" data-f="pruefen"><span>Zu prüfen</span><b>${pr.length}</b><span>${pr.length?'kurz bestätigen':'alles bestätigt'}</span></a>
+ <a class="kpi" href="#belege" data-f="offen"><span>Zu bezahlen</span><b>${eur(off.reduce((s,b)=>s+(+b.betrag||0),0))}</b><span>${off.length} ${off.length===1?'Rechnung':'Rechnungen'}</span></a></div>
+ <a class="kpi" href="#steuer" style="margin-bottom:12px"><span>Für die Steuer ${S.jahr} gesammelt</span><b>${eur(sum)}</b><span>${J.length} Belege in ${new Set(J.map(b=>b.topf)).size} Töpfen</span></a>
+ ${fehl.length?`<div class="hint"><b>Achtung:</b> ${fehl.length} ${fehl.length===1?'Rechnung wurde':'Rechnungen wurden'} bar bezahlt (Handwerker, Haushaltshilfe oder Kinderbetreuung). Das Finanzamt erkennt das nur bei Überweisung an. Künftig bitte überweisen.</div>`:''}
+ ${off.length?`<h2>Als Nächstes bezahlen</h2><ul class="list">${off.slice(0,5).map(belegRow).join('')}</ul>`:''}
+ <h2>Zuletzt erfasst</h2>${B.length?`<ul class="list">${B.slice(0,8).map(belegRow).join('')}</ul>`:`<div class="card empty"><b>Noch keine Belege.</b><br>Tippe unten auf „+ Beleg“ und fotografiere eine Rechnung, einen Kassenbon oder lade ein PDF hoch. Den Rest erledigt DOMVAR.</div>`}`}
+function vBelege(){const F={alle:'Alle',pruefen:'Zu prüfen',offen:'Zu bezahlen',...Object.fromEntries((S.hh.personen||[]).map(p=>['p:'+p.key,p.name]))};const q=(S.q||'').toLowerCase();
+ let L=S.belege;if(S.filter==='pruefen')L=L.filter(b=>b.status==='pruefen'||b.status==='neu');else if(S.filter==='offen')L=L.filter(offenZahlen);else if(S.filter.startsWith('p:'))L=L.filter(b=>b.person===S.filter.slice(2));
+ if(q)L=L.filter(b=>[b.aussteller,b.beschreibung,b.notiz,b.rechnungsnr,TOPF[b.topf]?.n,String(b.betrag)].join(' ').toLowerCase().includes(q));
+ return `<div class="top"><h1>Belege</h1></div><div class="chips">${Object.entries(F).map(([k,v])=>`<button data-filter="${esc(k)}" class="${S.filter===k?'on':''}">${esc(v)}</button>`).join('')}</div>
+ <input id="q" placeholder="Suchen: Optiker, Kita, 49,90 …" value="${esc(S.q||'')}" style="margin-bottom:10px">
+ ${L.length?`<ul class="list">${L.map(belegRow).join('')}</ul>`:'<div class="card empty">Nichts gefunden.</div>'}`}
+function vSteuer(){const J=S.belege.filter(b=>b.jahr===S.jahr&&b.status!=='neu');const jahre=[...new Set([S.jahr,...S.belege.map(b=>b.jahr).filter(Boolean)])].sort((a,b)=>b-a);
+ const kinder=(S.hh.personen||[]).filter(p=>p.rolle==='kind').length||1;
+ const zeile=k=>{const L=J.filter(b=>b.topf===k);if(!L.length)return'';const s=L.reduce((a,b)=>a+(+b.betrag||0),0),ak=L.reduce((a,b)=>a+(+b.ki?.arbeitskosten||0),0);let ex='';
+  if(k==='kinderbetreuung'){const max=4800*kinder,ab=Math.min(s*.8,max);ex=`<div class="small mut">80 Prozent zählen, höchstens 4.800 € je Kind. Davon nutzbar: <b>${eur(ab)}</b></div><div class="bar"><i style="width:${Math.min(100,s*.8/max*100)}%"></i></div>`}
+  if((k==='handwerker'||k==='haushaltsnah')&&ak)ex=`<div class="small mut">Davon Arbeits- und Fahrtkosten: <b>${eur(ak)}</b> (nur dieser Teil zählt)</div>`;
+  const bar=L.filter(barWarn).length;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><div><h3>${esc(TOPF[k].n)}</h3><div class="small mut">${esc(TOPF[k].z)}${TOPF[k].z?' · ':''}${L.length} Belege</div></div><b style="font-size:18px">${eur(s)}</b></div>${ex}${bar?`<div class="small neg" style="margin-top:6px">${bar} davon bar bezahlt, die zählen nicht.</div>`:''}</div>`};
+ const pr=J.filter(b=>b.status==='pruefen').length;
+ return `<div class="top"><h1>Steuer</h1><select id="jahr" style="width:auto">${jahre.map(j=>`<option ${j===S.jahr?'selected':''}>${j}</option>`).join('')}</select></div>
+ <p class="mut small" style="margin-top:-6px">So viel habt ihr für die Steuererklärung ${S.jahr} schon gesammelt. Was am Ende anerkannt wird, entscheidet der Steuerberater.</p>
+ ${pr?`<div class="hint">${pr} ${pr===1?'Beleg ist':'Belege sind'} noch nicht bestätigt und vielleicht falsch einsortiert.</div>`:''}
+ ${Object.keys(TOPF).filter(k=>!['privat','firma'].includes(k)).map(zeile).join('')||'<div class="card empty">Für dieses Jahr gibt es noch keine steuerlich nutzbaren Belege.</div>'}
+ ${J.some(b=>b.topf==='firma')?`<div class="card"><h3>Gehört zur Firma</h3><p class="small mut" style="margin:4px 0 0">${J.filter(b=>b.topf==='firma').length} Belege privat bezahlt, aber betrieblich. Bitte an die Firma geben, damit du das Geld zurückbekommst.</p></div>`:''}
+ <div class="acts"><button id="csv">Liste für den Steuerberater (CSV)</button></div>`}
+function vFamilie(){const P=S.hh.personen||[];const neu=P.some(p=>p.name==='Ich');
+ return `<div class="top"><h1>Familie</h1></div>
+ ${neu?'<div class="hint"><b>Willkommen.</b> Trag einmal kurz ein, wer zur Familie gehört. Dann weiß DOMVAR, für wen ein Beleg ist und in welchen Steuer-Topf er gehört.</div>':''}
+ <div class="card"><label>Name des Haushalts</label><input id="hhn" value="${esc(S.hh.name)}">
+ <h2>Personen</h2><div id="pl">${P.map((p,i)=>personForm(p,i)).join('')}</div>
+ <div class="acts"><button data-padd="erwachsen">+ Erwachsene Person</button><button data-padd="kind">+ Kind</button></div>
+ <div class="acts"><button class="pri" id="psave">Speichern</button></div></div>
+ <div class="card"><h2 style="margin-top:0">Jemanden einladen</h2><p class="small mut">Die Person legt mit dieser E-Mail-Adresse auf <b>${esc(location.host)}/belege.html</b> einen Zugang an und sieht dann alle Belege der Familie.</p>
+ <label>E-Mail</label><input id="inv" type="email"><label>Wer ist das?</label><select id="invp">${P.filter(p=>p.rolle!=='kind'&&p.rolle!=='haushalt').map(p=>`<option value="${esc(p.key)}">${esc(p.name)}</option>`).join('')}</select>
+ <div class="acts"><button id="invgo">Einladen</button></div></div>
+ <div class="card"><p class="small mut" style="margin:0">Angemeldet als ${esc(S.user.email)}. <button class="link" id="out">Abmelden</button></p></div>`}
+function personForm(p,i){const kind=p.rolle==='kind',hh=p.rolle==='haushalt';
+ return `<div style="border-top:1px solid var(--line);padding:6px 0 10px" data-pi="${i}"><div class="grid2"><div><label>Name</label><input data-pf="name" value="${esc(p.name)}"></div>
+ <div><label>Rolle</label><select data-pf="rolle">${[['erwachsen','Angestellt / privat'],['selbststaendig','Selbstständig'],['kind','Kind'],['haushalt','Haushalt (gemeinsam)']].map(([v,t])=>`<option value="${v}" ${p.rolle===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
+ ${p.rolle==='selbststaendig'?`<div class="grid2"><div><label>Tätigkeit</label><input data-pf="taetigkeit" value="${esc(p.taetigkeit||'')}" placeholder="z. B. Bausparkassen-Außendienst"></div><div><label>Kontenrahmen beim Steuerberater</label><select data-pf="kontenrahmen"><option ${p.kontenrahmen!=='SKR04'?'selected':''}>SKR03</option><option ${p.kontenrahmen==='SKR04'?'selected':''}>SKR04</option></select></div></div>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-pf="ust_frei" ${p.ust_frei?'checked':''} style="width:20px;min-height:20px"> Umsätze sind umsatzsteuerfrei (z. B. Versicherungs- oder Bausparvermittlung)</label>`:''}
+ ${!kind&&!hh&&p.user?'<div class="small ok">hat einen eigenen Zugang</div>':''}</div>`}
+
+function route(){const t=(location.hash||'#start').slice(1);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+ const v={start:vStart,belege:vBelege,steuer:vSteuer,familie:vFamilie}[t]||vStart;const y=scrollY;$('#app').innerHTML=v();if(route.last===t)scrollTo(0,y);route.last=t;
+ const q=$('#q');if(q&&S.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+
+/* ---------- Beleg ansehen und bestätigen ---------- */
+async function oeffnen(id){await zeichneSheet(id);$('#sheet').classList.add('on');history.pushState({sheet:1},'')}
+async function zeichneSheet(id){const b=S.belege.find(x=>x.id===id);if(!b)return;let url=S.urls?.[b.id]||S.thumbs[b.id];
+ if(b.datei&&!S.urls?.[b.id]){const {data}=await SB.storage.from('fam-belege').createSignedUrl(b.datei,3600);if(data){url=data.signedUrl;(S.urls||(S.urls={}))[b.id]=url}}
+ const P=S.hh.personen||[],kr=person(b.person)?.kontenrahmen==='SKR04'?2:1;const hin=[b.ki?.hinweis,barWarn(b)?'Bar bezahlt: Das Finanzamt erkennt Handwerker, Haushaltshilfe und Kinderbetreuung nur bei Überweisung an.':'',b.ki&&b.ki.sicher===false?'Nicht alles war sicher lesbar. Bitte Betrag und Datum mit dem Beleg vergleichen.':''].filter(Boolean);
+ const s=$('#sheet .sb');s.innerHTML=`<button class="x" data-close aria-label="Schließen">×</button><h2 style="margin:6px 0 4px">${esc(b.aussteller||'Beleg')}</h2>
+ ${url?(b.datei_typ==='application/pdf'?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" style="margin:6px 0">PDF öffnen</a>`:`<a href="${esc(url)}" target="_blank" rel="noopener"><img class="pv" src="${esc(url)}" alt="Beleg"></a>`):''}
+ ${hin.map(h=>`<div class="hint">${esc(h)}</div>`).join('')}
+ <div class="grid2"><div><label>Betrag</label><input data-b="betrag" inputmode="decimal" value="${b.betrag??''}"></div><div><label>Datum</label><input data-b="datum" type="date" value="${esc(b.datum||'')}"></div></div>
+ <label>Von wem (Aussteller)</label><input data-b="aussteller" value="${esc(b.aussteller||'')}">
+ <label>Was</label><input data-b="beschreibung" value="${esc(b.beschreibung||'')}">
+ <div class="grid2"><div><label>Für wen</label><select data-b="person"><option value="">bitte wählen</option>${P.map(p=>`<option value="${esc(p.key)}" ${b.person===p.key?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ <div><label>Steuer-Topf</label><select data-b="topf">${Object.entries(TOPF).map(([k,v])=>`<option value="${k}" ${b.topf===k?'selected':''}>${esc(v.n)}</option>`).join('')}</select></div></div>
+ <p class="small mut" style="margin:6px 0 0" id="tdesc">${esc(TOPF[b.topf]?.d||'')}</p>
+ ${b.topf==='gewerbe'?`<label>Konto (${kr===2?'SKR04':'SKR03'})</label><select data-b="konto_key">${Object.entries(KONTEN).map(([k,v])=>`<option value="${k}" ${b.konto_key===k?'selected':''}>${v[kr]} ${esc(v[0])}</option>`).join('')}</select>`:''}
+ <div class="grid2"><div><label>Bezahlt mit</label><select data-b="zahlart"><option value="">unbekannt</option>${Object.entries(ZAHL).map(([k,v])=>`<option value="${k}" ${b.zahlart===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label>${b.bezahlt_am?'Bezahlt am':'Fällig am'}</label><input data-b="${b.bezahlt_am?'bezahlt_am':'faellig'}" type="date" value="${esc(b.bezahlt_am||b.faellig||'')}"></div></div>
+ <label>Notiz (z. B. Anlass und Gäste bei Bewirtung)</label><textarea data-b="notiz">${esc(b.notiz||'')}</textarea>
+ <div class="acts">${!b.bezahlt_am&&b.zahlart!=='lastschrift'?'<button data-act="bezahlt">Heute bezahlt</button>':''}<button class="pri" data-act="ok">${b.status==='pruefen'||b.status==='neu'?'Passt so':'Speichern'}</button></div>
+ <div class="acts"><button data-act="del" style="color:var(--neg)">Löschen</button></div>`;
+ s.dataset.id=b.id}
+function sheetZu(fromPop){if(!$('#sheet').classList.contains('on'))return;$('#sheet').classList.remove('on');if(!fromPop&&history.state&&history.state.sheet)history.back()}
+function formWerte(){const o={};document.querySelectorAll('#sheet [data-b]').forEach(i=>{let v=i.value;if(i.dataset.b==='betrag')v=v===''?null:Math.round(parseFloat(v.replace(/\./g,'').replace(',','.'))*100)/100;if(v==='')v=null;o[i.dataset.b]=v});
+ if(o.konto_key){const p=person(o.person),kr=p?.kontenrahmen==='SKR04'?'SKR04':'SKR03';o.kontenrahmen=kr;o.konto=KONTEN[o.konto_key][kr==='SKR04'?2:1]}
+ if(o.datum)o.jahr=+o.datum.slice(0,4);return o}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',async e=>{const t=e.target;
+ const f=t.closest('[data-f]');if(f){S.filter=f.dataset.f}
+ const op=t.closest('[data-open]');if(op){oeffnen(op.dataset.open);return}
+ if(t.closest('[data-close]')||t.id==='sheet'){sheetZu();return}
+ const fl=t.closest('[data-filter]');if(fl){S.filter=fl.dataset.filter;route();return}
+ const a=t.closest('[data-act]');if(a){const b=S.belege.find(x=>x.id===$('#sheet .sb').dataset.id);if(!b)return;const w=formWerte();
+  if(a.dataset.act==='del'){if(!a.dataset.sure){a.dataset.sure=1;a.textContent='Wirklich löschen? Nochmal tippen';return}
+   if(b.datei)await SB.storage.from('fam-belege').remove([b.datei]);const {error}=await SB.from('fam_beleg').delete().eq('id',b.id);if(error)return toast(error.message,1);S.belege=S.belege.filter(x=>x!==b);sheetZu();route();toast('Beleg gelöscht.');return}
+  if(a.dataset.act==='bezahlt'){w.bezahlt_am=tdy();delete w.faellig}
+  w.status=(w.bezahlt_am||w.zahlart==='lastschrift'||w.zahlart==='karte'||w.zahlart==='bar'||w.zahlart==='paypal'||!w.faellig)?'erledigt':'offen';
+  if(await speichern(b,w)){sheetZu();route();toast(w.status==='offen'?'Gespeichert. DOMVAR erinnert an die Zahlung.':'Gespeichert und abgelegt.')}return}
+ if(t.id==='fab'){$('#file').value='';$('#file').click();return}
+ const pa=t.closest('[data-padd]');if(pa){personenAusForm();const n=pa.dataset.padd==='kind'?'Kind':'Person';S.hh.personen.push({key:'p'+Date.now().toString(36),name:n+' '+(S.hh.personen.length+1),rolle:pa.dataset.padd});route();return}
+ if(t.id==='psave'){personenAusForm();S.hh.name=$('#hhn').value.trim()||'Familie';
+  const {error}=await SB.from('fam_haushalt').update({name:S.hh.name,personen:S.hh.personen}).eq('id',S.hh.id);if(error)return toast(error.message,1);toast('Gespeichert.');location.hash='#start';return}
+ if(t.id==='invgo'){const email=$('#inv').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return toast('Bitte eine gültige E-Mail eingeben.',1);
+  const {error}=await SB.from('fam_einladung').upsert({haushalt_id:S.hh.id,email,person:$('#invp').value,created_by:S.user.id});if(error)return toast(error.message,1);
+  toast('Eingeladen. Sag Bescheid, dass sie sich auf '+location.host+'/belege.html mit dieser Adresse einen Zugang anlegt.');$('#inv').value='';return}
+ if(t.id==='out'){await SB.auth.signOut();location.reload();return}
+ if(t.id==='csv'){csvExport();return}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){hochladen(t.files);return}if(t.id==='jahr'){S.jahr=+t.value;route();return}
+ if(t.dataset.pf==='rolle'){personenAusForm();route();return}
+ if(t.dataset.b==='topf'){const b=S.belege.find(x=>x.id===$('#sheet .sb').dataset.id);if(b){const w=formWerte();Object.assign(b,{...w,konto_key:w.topf==='gewerbe'?(b.konto_key||'sonstiges'):null});const sc=$('#sheet .sb').scrollTop;zeichneSheet(b.id).then(()=>{$('#sheet .sb').scrollTop=sc})}}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;S.qf=1;route();S.qf=0}});
+function personenAusForm(){document.querySelectorAll('[data-pi]').forEach(d=>{const p=S.hh.personen[+d.dataset.pi];d.querySelectorAll('[data-pf]').forEach(i=>{p[i.dataset.pf]=i.type==='checkbox'?i.checked:i.value});
+ if(p.key===S.ich)p.user=S.user.id})}
+function csvExport(){const J=S.belege.filter(b=>b.jahr===S.jahr).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=v=>v==null?'':String(v).replace('.',',');
+ const rows=[['Datum','Person','Steuer-Topf','Zeile','Konto','Kontenrahmen','Aussteller','Beschreibung','Betrag','Arbeitskosten','Bezahlt mit','Bezahlt am','Rechnungsnr','Notiz'].map(q).join(';'),...J.map(b=>[b.datum,pName(b.person),TOPF[b.topf]?.n,TOPF[b.topf]?.z,b.konto,b.kontenrahmen,b.aussteller,b.beschreibung,n(b.betrag),n(b.ki?.arbeitskosten),ZAHL[b.zahlart]||'',b.bezahlt_am,b.rechnungsnr,b.notiz].map((v,i)=>i===8||i===9?v:q(v)).join(';'))];
+ const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Belege-${S.jahr}.csv`;a.click()}
+window.addEventListener('hashchange',()=>{sheetZu(true);route()});
+window.addEventListener('popstate',()=>{if($('#sheet').classList.contains('on'))sheetZu(true)});
+start();
+</script>
+</body>
+</html>
