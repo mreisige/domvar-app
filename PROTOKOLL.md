@@ -22,3 +22,5 @@ Ablage im Repo:
 - Web live auf Netlify (26.12.2026). domvar.de in Google Search Console bestaetigt (HTML-Datei googlebff2fb57a453e177.html, NICHT loeschen), Sitemap eingereicht (8 Seiten erkannt).
 - OMR Reviews: Eintragung von DOMVAR beantragt (Kontakt hello@reisige.com).
 - Sicherungszweig: sicherung-1.0.3, Bundle domvar-1.0.3.bundle an Marcus.
+
+- 26.12.2026 16:50: iOS 1.0.3 (Build 7) in App Store Connect zur Pruefung eingereicht, Veroeffentlichung automatisch nach Freigabe. Android 1.0.3 (3): AAB wartet auf Upload durch Marcus.
