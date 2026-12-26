@@ -12,3 +12,9 @@ Ablage im Repo:
 ## 26.12.2026
 - Web-Quellen und kontor-ai ins Repo übernommen. Stand entspricht dem Netlify-Deploy vom 15.12.2026.
 - Sicherungszweig: sicherung-1.0.2
+
+## 26.12.2026 (Nutzer gewinnen)
+- Web: Ratgeber-Seiten fuer Google (ratgeber.html, nebenkostenabrechnung-erstellen.html, indexmiete-berechnen.html mit Rechner), sitemap.xml, robots.txt, Seitenbeschreibung fuer Suchmaschinen, Link "Ratgeber" auf dem Anmeldebildschirm.
+- Web: iPhone-Safari zeigt Apple-Banner "In App Store laden"; Android-Browser zeigen ein eigenes Banner zu Google Play (30 Tage ausblendbar).
+- Web: Bitte um Bewertung nach dem 3. erfolgreich gebuchten Umsatz, fruehestens 2 Tage nach dem ersten Start, hoechstens alle 120 Tage. Nur in der App (DOMVAR_APP.review).
+- App 1.0.3: native Bewertungsabfrage (expo-store-review, Nachricht {t:'review'}).

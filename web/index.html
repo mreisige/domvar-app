@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DOMVAR</title>
+<meta name="description" content="DOMVAR: die kostenlose Verwaltung für private Vermieter. Mieten, Nebenkostenabrechnung, Fristen, Kontoabgleich und Belege in einer App für iPhone, Android und Browser.">
+<meta name="apple-itunes-app" content="app-id=6842651824">
 <meta name="theme-color" content="#a63a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DOMVAR">
@@ -198,7 +200,7 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;min-heig
 .code{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;background:var(--bg2);padding:8px;border-radius:8px}
 #aerr{color:var(--acc2);font-size:14.5px;min-height:20px;margin-top:10px}
 </style>
-<div id="auth" role="dialog" aria-modal="true"><div class="acard"><div class="brand2"><svg viewBox="16 12 32 42" aria-hidden="true"><path fill-rule="evenodd" d="M16 54V30h4v-6h4v-6h4v-6h8v6h4v6h4v6h4v24z M20.5 34h6v6h-6z M29 34h6v6h-6z M37.5 34h6v6h-6z M20.5 44h6v6h-6z M37.5 44h6v6h-6z M29 44h6v10h-6z"/></svg>DOMVAR</div><div id="abody"></div><div id="aerr" role="alert"></div><div class="legal"><a href="impressum.html" target="_blank">Impressum</a> · <a href="datenschutz.html" target="_blank">Datenschutz</a> · <a href="agb.html" target="_blank">AGB</a> · <a href="avv.html" target="_blank">AVV</a> · <a href="#" data-consent>Cookie-Einstellungen</a></div></div></div>
+<div id="auth" role="dialog" aria-modal="true"><div class="acard"><div class="brand2"><svg viewBox="16 12 32 42" aria-hidden="true"><path fill-rule="evenodd" d="M16 54V30h4v-6h4v-6h4v-6h8v6h4v6h4v6h4v24z M20.5 34h6v6h-6z M29 34h6v6h-6z M37.5 34h6v6h-6z M20.5 44h6v6h-6z M37.5 44h6v6h-6z M29 44h6v10h-6z"/></svg>DOMVAR</div><div id="abody"></div><div id="aerr" role="alert"></div><div class="legal"><a href="ratgeber.html" target="_blank">Ratgeber</a> · <a href="impressum.html" target="_blank">Impressum</a> · <a href="datenschutz.html" target="_blank">Datenschutz</a> · <a href="agb.html" target="_blank">AGB</a> · <a href="avv.html" target="_blank">AVV</a> · <a href="#" data-consent>Cookie-Einstellungen</a></div></div></div>
 <div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -3550,6 +3552,21 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-aza="other"],[d
     if(host.id==='azov')azClose();else if(typeof ovCloseEl==='function')ovCloseEl(host);else host.classList.remove('on')},200)}
   else{o.sh.style.transform='';setTimeout(()=>o.sh.style.transition='',220)}})})();
 
+/* ---------- promo: Bewertung im richtigen Moment ---------- */
+function dvLS(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(_){return null}}
+if(!dvLS('dv_first'))dvLS('dv_first',String(Date.now()));
+function dvRateMaybe(n){if(!(window.DOMVAR_APP&&window.DOMVAR_APP.review))return;
+ const ok=(+dvLS('dv_okcnt')||0)+(n||1);dvLS('dv_okcnt',String(ok));
+ const tage=(Date.now()-(+dvLS('dv_first')||Date.now()))/864e5,last=+dvLS('dv_rated')||0;
+ if(ok<3||tage<2||Date.now()-last<120*864e5)return;
+ dvLS('dv_rated',String(Date.now()));setTimeout(()=>{try{window.domvarNative({t:'review'})}catch(_){}},1500)}
+{const _b=bookRows;bookRows=async function(){const vor=all('book').length;const r=await _b.apply(this,arguments);const neu=all('book').length-vor;if(neu>0)dvRateMaybe(neu);return r}}
+
+{const and=/Android/i.test(navigator.userAgent),stand=matchMedia('(display-mode: standalone)').matches;
+ if(and&&!window.DOMVAR_APP&&!stand&&Date.now()-(+dvLS('dv_bannerx')||0)>30*864e5){const b=document.createElement('div');b.id='dvappbar';
+ b.innerHTML='<img src="icons/icon-192.png" alt=""><div><b>DOMVAR für Android</b><span>Kostenlos bei Google Play</span></div><a href="https://play.google.com/store/apps/details?id=com.reisige.domvar" rel="noopener">Öffnen</a><button aria-label="Schließen">×</button>';
+ const st=document.createElement('style');st.textContent='#dvappbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e3ded4;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;font:14px/1.3 system-ui,sans-serif}#dvappbar img{width:36px;height:36px;border-radius:9px}#dvappbar div{flex:1;display:flex;flex-direction:column}#dvappbar span{color:#6b6e75;font-size:12.5px}#dvappbar a{background:#a63a1f;color:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;font-weight:600}#dvappbar button{border:0;background:none;font-size:22px;color:#888;padding:0 4px}';
+ document.head.appendChild(st);document.body.appendChild(b);b.querySelector('button').onclick=()=>{dvLS('dv_bannerx',String(Date.now()));b.remove()}}}
 /* ---------- Rendern und Ereignisse ---------- */
 const VIEWS=['geld','mehr','zahlungen','pruefung','uebersicht','news','termine','vorgaenge','finanzen','berichte','belege','objekte','vertraege','mietvertrag','mieter','buchungen','bank','zaehler','abrechnung','anpassung','daten','konto','hilfe'];let CURV='uebersicht',HELPON=false;
 function render(){if(!S.loaded)return;const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'uebersicht';

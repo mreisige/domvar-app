@@ -12,6 +12,7 @@ import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
+import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
 import * as Haptics from 'expo-haptics';
 import * as Network from 'expo-network';
@@ -32,7 +33,7 @@ const GRUEN = '#a63a1f';
 
 // Wird vor dem Laden der Seite eingespielt: DOMVAR weiß dann, dass es in der App läuft.
 const BRIDGE = `
-window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.2',apple:${Platform.OS === 'ios'},push:true};
+window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.3',apple:${Platform.OS === 'ios'},push:true,review:true};
 window.domvarNative=function(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg))};
 true;`;
 
@@ -43,6 +44,7 @@ type Msg =
   | { t: 'lock'; on: boolean }
   | { t: 'haptic' }
   | { t: 'apple' }
+  | { t: 'review' }
   | { t: 'push' }
   | { t: 'termine'; items: { id: string; titel: string; text: string; at: string; go?: string }[] }
   | { t: 'ready' };
@@ -117,6 +119,8 @@ export default function App() {
         await FS.writeAsStringAsync(path, m.b64, { encoding: FS.EncodingType.Base64 });
         await Sharing.shareAsync(path, { mimeType: m.mime || 'application/octet-stream', UTI: m.mime === 'application/pdf' ? 'com.adobe.pdf' : undefined, dialogTitle: safe });
         send({ t: 'done', name: safe });
+      } else if (m.t === 'review') {
+        if (await StoreReview.hasAction()) await StoreReview.requestReview();
       } else if (m.t === 'print') {
         await Print.printAsync({ html: m.html });
       } else if (m.t === 'open') {
