@@ -18,3 +18,7 @@ Ablage im Repo:
 - Web: iPhone-Safari zeigt Apple-Banner "In App Store laden"; Android-Browser zeigen ein eigenes Banner zu Google Play (30 Tage ausblendbar).
 - Web: Bitte um Bewertung nach dem 3. erfolgreich gebuchten Umsatz, fruehestens 2 Tage nach dem ersten Start, hoechstens alle 120 Tage. Nur in der App (DOMVAR_APP.review).
 - App 1.0.3: native Bewertungsabfrage (expo-store-review, Nachricht {t:'review'}).
+- Build 1.0.3: iOS (7) und Android (3) aus Commit a5e44e8 gebaut. iOS automatisch an App Store Connect uebertragen, Version 1.0.3 angelegt (Build-Auswahl folgt nach Apple-Verarbeitung). Android-Datei muss Marcus in der Play Console hochladen.
+- Web live auf Netlify (26.12.2026). domvar.de in Google Search Console bestaetigt (HTML-Datei googlebff2fb57a453e177.html, NICHT loeschen), Sitemap eingereicht (8 Seiten erkannt).
+- OMR Reviews: Eintragung von DOMVAR beantragt (Kontakt hello@reisige.com).
+- Sicherungszweig: sicherung-1.0.3, Bundle domvar-1.0.3.bundle an Marcus.
