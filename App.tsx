@@ -33,7 +33,7 @@ const GRUEN = '#a63a1f';
 
 // Wird vor dem Laden der Seite eingespielt: DOMVAR weiß dann, dass es in der App läuft.
 const BRIDGE = `
-window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.3',apple:${Platform.OS === 'ios'},push:true,review:true};
+window.DOMVAR_APP={platform:'${Platform.OS}',version:'1.0.4',apple:${Platform.OS === 'ios'},push:true,review:true};
 window.domvarNative=function(msg){window.ReactNativeWebView.postMessage(JSON.stringify(msg))};
 true;`;
 
@@ -225,15 +225,17 @@ export default function App() {
           setSupportMultipleWindows={false}
           sharedCookiesEnabled
           domStorageEnabled
-          allowsBackForwardNavigationGestures
-          allowsInlineMediaPlayback
-          mediaCapturePermissionGrantType="grant"
           pullToRefreshEnabled
-          decelerationRate="normal"
-          contentInsetAdjustmentBehavior="never"
-          automaticallyAdjustContentInsets={false}
-          keyboardDisplayRequiresUserAction={false}
-          applicationNameForUserAgent="DOMVAR-iOS/1.0.1"
+          {...(Platform.OS === 'ios' ? {
+            decelerationRate: 'normal' as const,
+            contentInsetAdjustmentBehavior: 'never' as const,
+            automaticallyAdjustContentInsets: false,
+            keyboardDisplayRequiresUserAction: false,
+            allowsBackForwardNavigationGestures: true,
+            allowsInlineMediaPlayback: true,
+            mediaCapturePermissionGrantType: 'grant' as const,
+          } : {})}
+          applicationNameForUserAgent={`DOMVAR-${Platform.OS}/1.0.4`}
           onLoadEnd={() => { setLoading(false); SplashScreen.hideAsync().catch(() => {}); }}
           onError={() => setOffline(true)}
           onContentProcessDidTerminate={() => web.current?.reload()}

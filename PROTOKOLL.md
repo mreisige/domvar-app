@@ -24,3 +24,7 @@ Ablage im Repo:
 - Sicherungszweig: sicherung-1.0.3, Bundle domvar-1.0.3.bundle an Marcus.
 
 - 26.12.2026 16:50: iOS 1.0.3 (Build 7) in App Store Connect zur Pruefung eingereicht, Veroeffentlichung automatisch nach Freigabe. Android 1.0.3 (3): AAB wartet auf Upload durch Marcus.
+
+## 27.12.2026
+- Android-Absturz behoben (Play Console: ClassCastException in RNCWebViewManagerDelegate.setProperty, 1.0.1). Ursache: iOS-only WebView-Einstellungen (u. a. decelerationRate) wurden auch an Android uebergeben. Jetzt nur noch auf iOS.
+- Version 1.0.4 (Android-Build ersetzt 1.0.3, das AAB 1.0.3 nicht mehr hochladen)
