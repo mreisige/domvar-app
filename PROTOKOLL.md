@@ -28,3 +28,6 @@ Ablage im Repo:
 ## 27.12.2026
 - Android-Absturz behoben (Play Console: ClassCastException in RNCWebViewManagerDelegate.setProperty, 1.0.1). Ursache: iOS-only WebView-Einstellungen (u. a. decelerationRate) wurden auch an Android uebergeben. Jetzt nur noch auf iOS.
 - Version 1.0.4 (Android-Build ersetzt 1.0.3, das AAB 1.0.3 nicht mehr hochladen)
+
+## 29.12.2026
+- Kontoabgleich: neuer Bereich „Bankverbindungen“ unter den Konten. Pro Bank-Login alle Konten sichtbar (Name, IBAN, geladene Umsätze, ob in DOMVAR angelegt), per Haken auswählen, welche abgerufen werden, „Als Konto anlegen“, Freigabe-Datum, „Freigabe erneuern“, „Verbindung trennen“, „+ Bank verbinden“.
