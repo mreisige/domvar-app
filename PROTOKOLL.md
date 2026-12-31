@@ -31,3 +31,6 @@ Ablage im Repo:
 
 ## 29.12.2026
 - Kontoabgleich: neuer Bereich „Bankverbindungen“ unter den Konten. Pro Bank-Login alle Konten sichtbar (Name, IBAN, geladene Umsätze, ob in DOMVAR angelegt), per Haken auswählen, welche abgerufen werden, „Als Konto anlegen“, Freigabe-Datum, „Freigabe erneuern“, „Verbindung trennen“, „+ Bank verbinden“.
+
+## 31.12.2026
+- Android 1.0.4 (Versionscode 4, Commit 6d5084b) bei Google Play zur Pruefung eingereicht. Sicherungszweig sicherung-1.0.4, Bundle domvar-1.0.4.bundle
